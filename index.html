@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4E4">
+<title>꾸준한자 화분 정원</title>
+<style>
+  :root{
+    --paper:#FBF4E4;
+    --paper-2:#F5EAD2;
+    --card:#FFFCF3;
+    --ink:#20463F;
+    --ink-soft:#5F7C73;
+    --line:#E4D8BE;
+    --line-soft:#EDE3CD;
+    --mint:#CFEADB;
+    --mint-soft:#E4F2E9;
+    --mint-deep:#84C4A6;
+    --stem:#3F7A64;
+    --leaf:#A9D8BE;
+    --leaf-2:#88C6A7;
+    --leaf-3:#6FB392;
+    --gold:#DFA548;
+    --apricot:#E9AE72;
+    --seal:#C0543D;
+    --soil:#DFC69E;
+    --soil-deep:#C9AC7F;
+    --well:#F7EEDA;
+    --ink-on-seal:#FFF6E9;
+    --shadow:0 1px 0 rgba(32,70,63,.05), 0 14px 26px -20px rgba(32,70,63,.55);
+    --shadow-lift:0 1px 0 rgba(32,70,63,.06), 0 18px 30px -18px rgba(32,70,63,.5);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#111815;
+      --paper-2:#0C1210;
+      --card:#1A2420;
+      --ink:#E8F1EA;
+      --ink-soft:#9CB3A9;
+      --line:#2E4038;
+      --line-soft:#26352F;
+      --mint:#25443A;
+      --mint-soft:#1F342C;
+      --mint-deep:#6FB491;
+      --stem:#8FD0B2;
+      --leaf:#3E7C64;
+      --leaf-2:#4C8F73;
+      --leaf-3:#5DA283;
+      --gold:#E8B76A;
+      --apricot:#D79A63;
+      --seal:#D9705A;
+      --soil:#4A3E2C;
+      --soil-deep:#3B3122;
+      --well:#22302A;
+      --ink-on-seal:#FFF6E9;
+      --shadow:0 1px 0 rgba(0,0,0,.3), 0 14px 26px -20px rgba(0,0,0,.9);
+      --shadow-lift:0 1px 0 rgba(0,0,0,.35), 0 18px 30px -18px rgba(0,0,0,.9);
+    }
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{background:var(--paper)}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(120% 55% at 85% -6%, var(--mint-soft) 0%, transparent 62%),
+      radial-gradient(90% 40% at 0% 104%, var(--mint-soft) 0%, transparent 58%),
+      radial-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 22px 22px;
+    opacity:.85;
+    z-index:0;
+  }
+
+  .app{
+    position:relative;
+    z-index:1;
+    max-width:920px;
+    margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  .masthead{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 12px; margin:2px 2px 16px}
+  .brand{display:flex; align-items:center; gap:11px; min-width:0}
+  .brand-mark{width:44px; height:44px; flex:none}
+  .brand h1{
+    font-weight:800;
+    font-size:22px;
+    line-height:1.15;
+    margin:0;
+    letter-spacing:-.4px;
+    white-space:nowrap;
+  }
+  .brand h1 em{font-style:normal; color:var(--mint-deep)}
+  .brand p{margin:3px 0 0; font-size:12.5px; color:var(--ink-soft); letter-spacing:-.1px}
+  .today{
+    flex:none;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 10px;
+    margin-top:6px;
+    margin-left:auto;
+    white-space:nowrap;
+  }
+
+  .garden-card{
+    padding:14px 14px 12px;
+    margin-bottom:14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+  }
+  .garden-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    margin:0 2px 10px;
+  }
+  .garden-head h2{font-weight:800; font-size:16px; margin:0; color:var(--ink); letter-spacing:-.2px}
+  .garden-head span{font-size:11.5px; color:var(--ink-soft)}
+  .garden-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+  .pot-tile{
+    appearance:none;
+    cursor:pointer;
+    border:1.5px solid var(--line-soft);
+    background:linear-gradient(180deg, var(--paper-2) 0%, var(--card) 85%);
+    border-radius:16px;
+    padding:6px 4px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pot-tile:active{transform:scale(.97)}
+  .pot-tile svg{width:100%; max-width:86px; height:auto; display:block}
+  .pot-tile .pt-name{font-weight:700; font-size:13.5px; color:var(--ink); line-height:1.2}
+  .pot-tile .pt-meta{font-size:11px; color:var(--ink-soft); line-height:1.2}
+  .pot-tile[aria-pressed="true"]{
+    border-color:var(--mint-deep);
+    background:var(--mint-soft);
+    box-shadow:0 6px 16px -10px rgba(32,70,63,.45);
+    transform:translateY(-2px);
+  }
+  .pot-tile .pt-badge{
+    display:inline-block;
+    font-size:10px;
+    font-weight:600;
+    padding:2px 7px;
+    border-radius:999px;
+    background:var(--mint);
+    color:var(--ink);
+    margin-top:2px;
+  }
+
+  .board{display:grid; grid-template-columns:minmax(0,1fr); gap:14px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    min-width:0;
+  }
+
+  .scene-card{padding:15px 15px 13px; display:flex; flex-direction:column; gap:6px}
+  .scene-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .stage-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-weight:700;
+    font-size:13.5px;
+    padding:5px 11px 6px;
+    border-radius:999px;
+    color:var(--paper);
+    background:var(--stem);
+  }
+  @media (prefers-color-scheme: dark){ .stage-badge{color:#0E1512} }
+  .stage-badge i{font-style:normal; opacity:.8; font-size:11.5px; font-weight:500}
+  .day-count{font-size:12.5px; color:var(--ink-soft); white-space:nowrap}
+  .day-count b{font-weight:800; font-size:26px; color:var(--ink); letter-spacing:-.5px; margin-right:2px}
+
+  .scene{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    background:
+      radial-gradient(110% 80% at 50% 6%, var(--mint-soft) 0%, transparent 62%),
+      linear-gradient(180deg, var(--paper-2) 0%, var(--card) 88%);
+    border:1px solid var(--line-soft);
+    margin-top:2px;
+  }
+  .scene::after{
+    content:"";
+    position:absolute;
+    left:50%; bottom:16px;
+    width:190px; height:16px;
+    transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(32,70,63,.13), transparent);
+    border-radius:50%;
+    opacity:.55;
+  }
+  .scene svg{display:block; width:100%; height:auto; position:relative; z-index:1}
+  .art svg{animation:sprout .6s cubic-bezier(.2,.9,.3,1.25) both}
+  @keyframes sprout{
+    from{transform:translateY(9px) scale(.94); opacity:.25}
+    to{transform:none; opacity:1}
+  }
+
+  .stem{fill:none; stroke:var(--stem); stroke-width:5; stroke-linecap:round}
+  .branch{fill:none; stroke:var(--stem); stroke-width:5; stroke-linecap:round}
+  .leaf{fill:var(--leaf-2); stroke:var(--stem); stroke-width:3; stroke-linejoin:round}
+  .leaf-mid{fill:var(--leaf); stroke:var(--stem); stroke-width:3}
+  .bud{fill:var(--apricot); stroke:var(--stem); stroke-width:3; stroke-linejoin:round}
+  .bud-line{fill:none; stroke:var(--stem); stroke-width:2.4; stroke-linecap:round; opacity:.5}
+  .fruit{fill:var(--seal); stroke:var(--stem); stroke-width:2.6}
+  .canopy-a{fill:var(--leaf-2); stroke:var(--stem); stroke-width:3.4}
+  .canopy-b{fill:var(--leaf-3); stroke:var(--stem); stroke-width:3.4}
+  .spark{fill:var(--gold); opacity:0; transition:opacity .4s ease}
+  .art.is-full .spark{opacity:.9}
+  .pot{fill:#E8C9A2; stroke:var(--stem); stroke-width:3.4; stroke-linejoin:round}
+  .rim{fill:#F2D8B7; stroke:var(--stem); stroke-width:3.4}
+  .trunkfill{fill:var(--stem)}
+  .fruitstem{fill:none; stroke:var(--stem); stroke-width:2.8; stroke-linecap:round}
+  .soil{fill:var(--soil-deep); opacity:.85}
+  .pot-mark{fill:var(--leaf-2); opacity:.55}
+
+  .ruler{margin-top:4px; padding:2px 6px 0}
+  .track{
+    position:relative;
+    height:9px;
+    border-radius:99px;
+    background:var(--mint-soft);
+    border:1px solid var(--line);
+    overflow:visible;
+  }
+  .fill{
+    position:absolute; left:0; top:0; bottom:0;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--leaf) 0%, var(--mint-deep) 100%);
+    transition:width .5s cubic-bezier(.3,.9,.3,1);
+  }
+  .marker{
+    position:absolute; top:50%;
+    width:15px; height:15px;
+    margin-left:-7.5px;
+    transform:translateY(-50%);
+    border-radius:50%;
+    background:var(--card);
+    border:2.5px solid var(--stem);
+    box-shadow:0 2px 6px -2px rgba(32,70,63,.4);
+    transition:left .5s cubic-bezier(.3,.9,.3,1);
+    z-index:2;
+  }
+  .ticks{position:relative; height:20px; margin:3px 0 0}
+  .ticks span{
+    position:absolute; top:0;
+    transform:translateX(-50%);
+    font-size:10px;
+    color:var(--ink-soft);
+  }
+  .ticks span::before{
+    content:"";
+    display:block;
+    width:1px; height:4px;
+    margin:0 auto 2px;
+    background:var(--line);
+  }
+  .ticks span.done{color:var(--ink); font-weight:700}
+  .next-line{margin:0 4px 2px; font-size:12.5px; color:var(--ink-soft)}
+  .next-line b{color:var(--ink); font-weight:700}
+
+  .stamp-card{padding:15px 15px 14px}
+  .stamp-card header{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .stamp-card h2{font-weight:800; font-size:16.5px; margin:0; letter-spacing:-.2px}
+  .stamp-count{font-weight:700; font-size:15px; color:var(--ink-soft); white-space:nowrap}
+  .stamp-count b{font-size:20px; font-weight:800; color:var(--seal)}
+  .stamp-grid{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px}
+  .stamp{
+    position:relative;
+    aspect-ratio:1/1;
+    border-radius:50%;
+    transform:scale(var(--sc, 1));
+    user-select:none;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute; inset:3px;
+    border-radius:50%;
+    border:1.5px dashed var(--line);
+    background:var(--well);
+  }
+  .stamp .num{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink-soft);
+    opacity:.55;
+  }
+  .stamp .seal{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    opacity:0;
+    transform:scale(1.2) rotate(-10deg);
+  }
+  .stamp .seal path{fill:var(--seal)}
+  .stamp.on::before{border-color:transparent; background:transparent}
+  .stamp.on .num{color:var(--ink-on-seal); opacity:1}
+  .stamp.on .seal{opacity:var(--op, .93); transform:scale(1) rotate(var(--tilt, -6deg))}
+  .stamp.on .seal path{opacity:.88}
+  .hint{margin:11px 2px 0; font-size:11.5px; color:var(--ink-soft); line-height:1.5}
+  .stamp-card.done .hint{color:var(--seal); font-weight:700}
+
+  .note-card{
+    position:relative;
+    padding:20px 18px 18px;
+    border-radius:6px 18px 18px 18px;
+    background:var(--mint-soft);
+    border:1px solid var(--mint);
+    box-shadow:var(--shadow);
+  }
+  .note-card .tape{
+    position:absolute;
+    top:-9px; left:16px;
+    width:52px; height:18px;
+    background:var(--mint-deep);
+    opacity:.55;
+    transform:rotate(-3deg);
+    border-radius:2px;
+    clip-path:polygon(0 6%, 4% 0, 96% 2%, 100% 10%, 97% 92%, 93% 100%, 5% 98%, 0 88%);
+  }
+  .note-label{margin:0 0 7px; font-size:11.5px; color:var(--ink-soft); font-weight:700}
+  .note-text{margin:0; font-size:16.5px; line-height:1.6; color:var(--ink); font-weight:500; letter-spacing:-.2px}
+
+  .foot{margin:16px 4px 0; font-size:11.5px; color:var(--ink-soft); line-height:1.6; opacity:.85; text-align:center}
+
+  @media (min-width:720px){
+    .app{padding-left:28px; padding-right:28px}
+    .garden-grid{grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px}
+    .board{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; align-items:start}
+    .note-card{grid-column:1 / -1}
+    .brand h1{font-size:26px}
+    .stamp-grid{gap:8px}
+    .stamp .num{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="var(--mint)"/>
+        <path d="M24 35V22" stroke="var(--stem)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M24 26c-4.6-.5-8-3.6-8.6-8.2 4.9 0 8.4 2.7 8.6 8.2Z" fill="var(--leaf-2)" stroke="var(--stem)" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M24 22c.3-5 3.7-7.9 8.4-8-.5 4.7-3.6 7.6-8.4 8Z" fill="var(--leaf)" stroke="var(--stem)" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>꾸준한자 <em>화분 정원</em></h1>
+        <p>꾸준샘과 함께 자라는 하루</p>
+      </div>
+    </div>
+    <span class="today" id="today"></span>
+  </header>
+
+  <section class="garden-card" aria-label="우리 반 화분 정원">
+    <div class="garden-head">
+      <h2>우리 반 화분 정원</h2>
+      <span>이름을 누르면 크게 보여요</span>
+    </div>
+    <div class="garden-grid" id="gardenGrid"></div>
+  </section>
+
+  <main class="board">
+
+    <section class="card scene-card" aria-label="성장 단계">
+      <div class="scene-top">
+        <span class="stage-badge" id="stageBadge">새싹 <i>단계</i></span>
+        <span class="day-count"><b id="dayNum">0</b>일째</span>
+      </div>
+      <div class="scene">
+        <div class="art" id="art"></div>
+      </div>
+      <div class="ruler">
+        <div class="track">
+          <div class="fill" id="fill" style="width:0%"></div>
+          <div class="marker" id="marker" style="left:0%"></div>
+        </div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <p class="next-line" id="nextLine"></p>
+    </section>
+
+    <section class="card stamp-card" id="stampCard" aria-label="도전 도장판">
+      <header>
+        <h2 id="boardTitle">12월 20일 도전 도장판</h2>
+        <span class="stamp-count"><b id="stampNum">0</b> / <span id="stampTotal">20</span></span>
+      </header>
+      <div class="stamp-grid" id="stampGrid"></div>
+      <p class="hint" id="hint">매일 밤 수업 확인 뒤 자동으로 채워져요</p>
+    </section>
+
+    <section class="card note-card" aria-label="꾸준샘의 한마디">
+      <span class="tape" aria-hidden="true"></span>
+      <p class="note-label">꾸준샘의 한마디</p>
+      <p class="note-text" id="noteText"></p>
+    </section>
+
+  </main>
+
+  <p class="foot" id="footLine">꾸준한자 · 마지막 업데이트 2026년 12월 30일</p>
+</div>
+
+<script>
+const BOARD_MONTH = '12월';
+const TOTAL_DAYS = 20;
+const UPDATED_AT = '2026년 12월 30일';
+
+const STUDENTS = [
+  {
+    id: 'jimin',
+    name: '김지민',
+    stamps: 20,
+    note: '지민아 쉬운 날도 힘든 날도 꾸준히 왔네 네 한자도 이 나무처럼 뿌리가 깊어지고 있어'
+  },
+  {
+    id: 'wooju',
+    name: '한우주',
+    stamps: 19,
+    note: '우주야 요즘 리콜이 훨씬 빨라졌어 그 집중력이면 20일 도장 금방 다 채운다'
+  },
+  {
+    id: 'jiyu',
+    name: '김지유',
+    stamps: 19,
+    note: '지유야 한 달 내내 정말 꾸준히 해냈어 이 큰나무처럼 멋지게 자라고 있어'
+  },
+  {
+    id: 'nayeon',
+    name: '임나연',
+    stamps: 5,
+    note: '나연아 떡잎이 쑥쑥 자랐어 하루 한 자씩 이대로 같이 키워 가자'
+  },
+  {
+    id: 'taemin',
+    name: '이태민',
+    stamps: 4,
+    note: '태민아 먼저 시작해서 끝까지 해내는 모습이 정말 멋져 8급도 이 기세로 쭉 가자'
+  },
+  {
+    id: 'sijeong',
+    name: '이시정',
+    stamps: 2,
+    note: '시정아 이틀 연속 정말 잘했어 첫날부터 100점으로 기분 좋게 출발했네 차근차근 키워 보자'
+  }
+];
+
+const STAGES = [
+  { min: 0,  name: '새싹' },
+  { min: 4,  name: '떡잎' },
+  { min: 8,  name: '꽃봉오리' },
+  { min: 13, name: '열매' },
+  { min: 18, name: '큰나무' }
+];
+
+const POT = `
+  <path class="pot" d="M80 148 L160 148 L148 198 Q120 204 92 198 Z"/>
+  <rect class="rim" x="71" y="138" width="98" height="14" rx="7"/>
+  <ellipse class="soil" cx="120" cy="139" rx="42" ry="5.5"/>
+  <path class="pot-mark" d="M120 186 C 112 184 108 178 107 171 C 115 172 119 178 120 186 Z"/>
+  <path class="pot-mark" d="M123 186 C 130 184 134 179 136 172 C 129 173 124 179 123 186 Z"/>
+`;
+
+const ART = [
+  `<path class="stem" d="M120 141 C 120 133 120 126 120 118"/>
+   <path class="leaf" d="M120 132 C 108 131 100 122 99 112 C 111 112 120 120 120 132 Z"/>
+   <path class="leaf" d="M120 127 C 131 125 139 116 141 106 C 129 107 121 116 120 127 Z"/>`,
+  `<path class="stem" d="M120 140 C 120 129 120 119 120 101"/>
+   <ellipse class="leaf-mid" cx="103" cy="113" rx="17" ry="9" transform="rotate(-20 103 113)"/>
+   <ellipse class="leaf-mid" cx="137" cy="113" rx="17" ry="9" transform="rotate(20 137 113)"/>
+   <path class="leaf" d="M120 99 C 116 91 120 83 127 80 C 131 88 127 95 120 99 Z"/>`,
+  `<path class="stem" d="M120 140 C 117 126 121 110 120 92"/>
+   <path class="leaf" d="M119 118 C 108 117 100 110 98 100 C 109 101 118 108 119 118 Z"/>
+   <path class="leaf" d="M121 107 C 132 105 139 98 140 88 C 130 90 122 97 121 107 Z"/>
+   <path class="leaf" d="M111 92 C 103 94 97 92 93 86 C 100 83 107 85 111 92 Z"/>
+   <path class="bud" d="M120 61 C 131 68 136 80 129 90 C 124 95 116 95 111 90 C 104 80 109 68 120 61 Z"/>
+   <path class="bud-line" d="M120 66 C 116 74 116 84 119 91"/>`,
+  `<path class="stem" d="M120 142 C 117 122 123 102 120 78"/>
+   <path class="leaf" d="M119 120 C 108 120 100 112 98 102 C 109 103 118 110 119 120 Z"/>
+   <path class="leaf" d="M121 106 C 133 104 141 95 142 85 C 131 88 122 96 121 106 Z"/>
+   <path class="leaf" d="M119 92 C 111 90 106 84 105 77 C 113 78 118 84 119 92 Z"/>
+   <path class="fruitstem" d="M120 99 C 114 97 110 93 108 88"/>
+   <path class="fruitstem" d="M121 87 C 128 85 131 81 133 76"/>
+   <circle class="fruit" cx="107" cy="84" r="8.5"/>
+   <circle class="fruit" cx="134" cy="72" r="8"/>
+   <circle class="fruit" cx="120" cy="62" r="7"/>`,
+  `<path class="trunkfill" d="M110 142 C 110 118 113 100 115 78 L125 78 C 127 100 130 118 130 142 Z"/>
+   <path class="branch" d="M114 100 C 105 95 99 89 97 81"/>
+   <path class="branch" d="M126 96 C 135 91 140 85 142 77"/>
+   <circle class="canopy-a" cx="97" cy="72" r="25"/>
+   <circle class="canopy-a" cx="143" cy="72" r="25"/>
+   <circle class="canopy-b" cx="120" cy="55" r="30"/>
+   <circle class="canopy-b" cx="120" cy="86" r="22"/>
+   <circle class="fruit" cx="104" cy="66" r="4.6"/>
+   <circle class="fruit" cx="136" cy="82" r="4.6"/>
+   <circle class="fruit" cx="125" cy="44" r="4"/>
+   <circle class="spark" cx="84" cy="38" r="2.6"/>
+   <circle class="spark" cx="158" cy="50" r="2.1"/>
+   <circle class="spark" cx="146" cy="30" r="1.7"/>`
+];
+
+const sealCache = {};
+function sealPath(day){
+  if (sealCache[day]) return sealCache[day];
+  const n = 26, pts = [];
+  for (let i = 0; i < n; i++){
+    const a = (i / n) * Math.PI * 2;
+    const wob = Math.sin(a * 3 + day * 1.7) * 1.9 + Math.cos(a * 5 + day * 0.9) * 1.2;
+    const r = 33 + wob;
+    pts.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r]);
+  }
+  let d = '';
+  for (let i = 0; i < n; i++){
+    const p = pts[i], q = pts[(i + 1) % n];
+    const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    d += i === 0 ? `M${mid[0].toFixed(1)} ${mid[1].toFixed(1)}` : '';
+    d += ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid[0].toFixed(1)} ${mid[1].toFixed(1)}`;
+  }
+  d += ' Z';
+  sealCache[day] = d;
+  return d;
+}
+
+const el = {
+  gardenGrid: document.getElementById('gardenGrid'),
+  art: document.getElementById('art'),
+  stageBadge: document.getElementById('stageBadge'),
+  dayNum: document.getElementById('dayNum'),
+  fill: document.getElementById('fill'),
+  marker: document.getElementById('marker'),
+  ticks: document.getElementById('ticks'),
+  nextLine: document.getElementById('nextLine'),
+  stampGrid: document.getElementById('stampGrid'),
+  stampNum: document.getElementById('stampNum'),
+  stampTotal: document.getElementById('stampTotal'),
+  boardTitle: document.getElementById('boardTitle'),
+  stampCard: document.getElementById('stampCard'),
+  hint: document.getElementById('hint'),
+  noteText: document.getElementById('noteText'),
+  today: document.getElementById('today'),
+  footLine: document.getElementById('footLine')
+};
+
+let current = STUDENTS[0];
+
+function stageOf(cnt){
+  let idx = 0;
+  for (let i = 0; i < STAGES.length; i++) if (cnt >= STAGES[i].min) idx = i;
+  return idx;
+}
+
+function renderGarden(){
+  el.gardenGrid.innerHTML = '';
+  STUDENTS.forEach(s => {
+    const idx = stageOf(s.stamps);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pot-tile';
+    b.setAttribute('aria-pressed', s.id === current.id ? 'true' : 'false');
+    b.innerHTML = '<svg viewBox="16 16 208 194" aria-hidden="true">' + ART[idx] + POT + '</svg>'
+                + '<span class="pt-name">' + s.name + '</span>'
+                + '<span class="pt-meta">' + s.stamps + ' / ' + TOTAL_DAYS + '</span>'
+                + '<span class="pt-badge">' + STAGES[idx].name + '</span>';
+    b.addEventListener('click', () => { current = s; render(); });
+    el.gardenGrid.appendChild(b);
+  });
+}
+
+function renderTicks(cnt){
+  el.ticks.innerHTML = '';
+  [STAGES[1].min, STAGES[2].min, STAGES[3].min, STAGES[4].min, TOTAL_DAYS].forEach(v => {
+    const sp = document.createElement('span');
+    sp.style.left = (v / TOTAL_DAYS * 100) + '%';
+    sp.textContent = v;
+    if (cnt >= v) sp.className = 'done';
+    el.ticks.appendChild(sp);
+  });
+}
+
+function renderArt(idx, full){
+  el.art.innerHTML = '<svg viewBox="16 16 208 194" role="img" aria-label="' + STAGES[idx].name + ' 그림">' + ART[idx] + POT + '</svg>';
+  el.art.classList.toggle('is-full', full);
+}
+
+function renderStamps(){
+  el.stampGrid.innerHTML = '';
+  for (let day = 1; day <= TOTAL_DAYS; day++){
+    const on = day <= current.stamps;
+    const d = document.createElement('div');
+    d.className = 'stamp' + (on ? ' on' : '');
+    d.style.setProperty('--tilt', ((day * 37) % 15 - 7) + 'deg');
+    d.style.setProperty('--sc', (0.95 + ((day * 13) % 9) * 0.0125).toFixed(3));
+    d.style.setProperty('--op', (0.84 + ((day * 7) % 5) * 0.026).toFixed(3));
+    d.innerHTML = '<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="' + sealPath(day) + '"/></svg>'
+                + '<span class="num">' + day + '</span>';
+    el.stampGrid.appendChild(d);
+  }
+  el.stampNum.textContent = current.stamps;
+  const done = current.stamps >= TOTAL_DAYS;
+  el.stampCard.classList.toggle('done', done);
+  el.hint.textContent = done
+    ? TOTAL_DAYS + '일 완주 정말 대단해요'
+    : '매일 밤 수업 확인 뒤 자동으로 채워져요';
+}
+
+function render(){
+  const cnt = current.stamps;
+  const idx = stageOf(cnt);
+  const full = cnt >= TOTAL_DAYS;
+
+  renderGarden();
+  el.stageBadge.innerHTML = STAGES[idx].name + ' <i>단계</i>';
+  el.dayNum.textContent = cnt;
+  renderArt(idx, full);
+
+  const pct = Math.min(cnt, TOTAL_DAYS) / TOTAL_DAYS * 100;
+  el.fill.style.width = pct + '%';
+  el.marker.style.left = pct + '%';
+  renderTicks(cnt);
+
+  if (full){
+    el.nextLine.innerHTML = TOTAL_DAYS + '일 <b>큰나무 완성</b> · 여기까지 온 것만으로 대단해요';
+  } else {
+    const nxt = STAGES[idx + 1];
+    el.nextLine.innerHTML = nxt.name + '까지 <b>' + (nxt.min - cnt) + '일</b> 남았어요';
+  }
+
+  el.noteText.textContent = current.note;
+  renderStamps();
+}
+
+(function init(){
+  const d = new Date();
+  const w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  el.today.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w + '요일';
+  el.boardTitle.textContent = BOARD_MONTH + ' ' + TOTAL_DAYS + '일 도전 도장판';
+  el.stampTotal.textContent = TOTAL_DAYS;
+  el.footLine.textContent = '꾸준한자 · 마지막 업데이트 ' + UPDATED_AT;
+  render();
+})();
+</script>
+</body>
+</html>
