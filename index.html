@@ -406,7 +406,7 @@
 
     <section class="card stamp-card" id="stampCard" aria-label="도전 도장판">
       <header>
-        <h2 id="boardTitle">12월 20일 도전 도장판</h2>
+        <h2 id="boardTitle">1월 21일 도전 도장판</h2>
         <span class="stamp-count"><b id="stampNum">0</b> / <span id="stampTotal">20</span></span>
       </header>
       <div class="stamp-grid" id="stampGrid"></div>
@@ -421,65 +421,65 @@
 
   </main>
 
-  <p class="foot" id="footLine">꾸준한자 · 마지막 업데이트 2026년 12월 31일</p>
+  <p class="foot" id="footLine">꾸준한자 · 마지막 업데이트 2027년 1월 1일</p>
 </div>
 
 <script>
-const BOARD_MONTH = '12월';
-const TOTAL_DAYS = 20;
-const UPDATED_AT = '2026년 12월 31일';
+const BOARD_MONTH = '1월';
+const TOTAL_DAYS = 21;
+const UPDATED_AT = '2027년 1월 1일';
 
 const STUDENTS = [
   {
     id: 'jimin',
     name: '김지민',
-    stamps: 20,
-    note: '지민아 쉬운 날도 힘든 날도 꾸준히 왔네 네 한자도 이 나무처럼 뿌리가 깊어지고 있어'
+    stamps: 0,
+    note: '지민아 12월 완주 정말 멋졌어 1월 새 화분도 꾸준히 키워 보자'
   },
   {
     id: 'wooju',
     name: '한우주',
-    stamps: 20,
-    note: '우주야 요즘 리콜이 훨씬 빨라졌어 그 집중력이면 20일 도장 금방 다 채운다'
+    stamps: 0,
+    note: '우주야 12월 완주 정말 멋졌어 1월 21일 도장도 이 집중력으로 가자'
   },
   {
     id: 'jiyu',
     name: '김지유',
-    stamps: 20,
-    note: '지유야 한 달 내내 정말 꾸준히 해냈어 이 큰나무처럼 멋지게 자라고 있어'
+    stamps: 0,
+    note: '지유야 한 달 내내 정말 꾸준히 해냈어 1월 새 화분도 같이 키워 보자'
   },
   {
     id: 'nayeon',
     name: '임나연',
-    stamps: 7,
-    note: '나연아 떡잎이 쑥쑥 자랐어 하루 한 자씩 이대로 같이 키워 가자'
+    stamps: 0,
+    note: '나연아 1월에도 하루 한 자씩 차곡차곡 키워 가자'
   },
   {
     id: 'taemin',
     name: '이태민',
-    stamps: 5,
+    stamps: 0,
     note: '태민아 먼저 시작해서 끝까지 해내는 모습이 정말 멋져 8급도 이 기세로 쭉 가자'
   },
   {
     id: 'sijeong',
     name: '이시정',
-    stamps: 3,
-    note: '시정아 이틀 연속 정말 잘했어 첫날부터 100점으로 기분 좋게 출발했네 차근차근 키워 보자'
+    stamps: 0,
+    note: '시정아 1월 새 화분도 차근차근 같이 키워 보자'
   },
   {
     id: 'seojin',
     name: '민서진',
-    stamps: 1,
-    note: '서진아 오늘 한자 8급 복습까지 정말 열심히 돌렸네 우리 같이 쑥쑥 키워 보자'
+    stamps: 0,
+    note: '서진아 1월 새 화분도 우리 같이 쑥쑥 키워 보자'
   }
 ];
 
 const STAGES = [
   { min: 0,  name: '새싹' },
   { min: 4,  name: '떡잎' },
-  { min: 8,  name: '꽃봉오리' },
-  { min: 13, name: '열매' },
-  { min: 18, name: '큰나무' }
+  { min: 9,  name: '꽃봉오리' },
+  { min: 14, name: '열매' },
+  { min: 19, name: '큰나무' }
 ];
 
 const POT = `
